@@ -19,6 +19,7 @@ mod commands_menu;
 mod config;
 mod furnace;
 mod interact;
+#[cfg(feature = "jei")]
 mod jei;
 mod owners;
 mod quickmove;
@@ -325,14 +326,14 @@ impl Hooks for Mod {
         }
     }
 
-    fn client_player_logging_in(
+    #[cfg(feature = "jei")]
+    #[subscribe]
+    fn register_jei_plugins(
         &self,
         host: &mut dyn ClientHost,
-        _event: &mut ClientPlayerLoggingInEvent,
+        event: &mut ::jei::RegisterJeiPluginsEvent,
     ) {
-        mod_api::if_installed!(host, jei, {
-            crate::jei::register(&*host);
-        });
+        event.register(std::sync::Arc::new(crate::jei::Plugin::new(host)));
     }
 
     fn client_tick_post(&self, host: &mut dyn ClientHost, _event: &mut ClientTickPostEvent) {

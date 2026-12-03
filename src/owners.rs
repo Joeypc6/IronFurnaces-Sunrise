@@ -5,17 +5,17 @@ use crate::util::*;
 use mod_api::*;
 use std::sync::RwLock;
 
-fn encode(list: &Vec<Pos>) -> Result<Compound, AttachmentError> {
+fn encode(list: &Vec<Pos>, _: &CodecContext) -> Result<Option<Compound>, AttachmentError> {
     let mut flat = Vec::with_capacity(list.len() * 3);
     for p in list {
         flat.extend_from_slice(p);
     }
     let mut c = Compound::new();
     c.insert(java("furnaces"), Tag::IntArray(flat));
-    Ok(c)
+    Ok(Some(c))
 }
 
-fn decode(c: &Compound) -> Result<Vec<Pos>, AttachmentError> {
+fn decode(c: &Compound, _: &CodecContext) -> Result<Vec<Pos>, AttachmentError> {
     let flat = int_array(c, "furnaces", 0);
     Ok(flat
         .as_chunks::<3>()

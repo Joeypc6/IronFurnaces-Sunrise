@@ -1,130 +1,217 @@
-//! IronFurnacesJEIPlugin through the JEI port's API (`jei::api`): the three generator categories
-//! (RecipeCategoryGeneratorRegular, Blasting and Smoking: an item, and the energy it gives) and the catalysts (the
-//! furnaces and the factory augment for smelting, the blasting and smoking augments for theirs, the generator augment
-//! for the generators'). Registered on the client, only where JEI is installed.
+//! Generator recipes and furnace workstations for Sunrise's built-in JEI.
 
-#[cfg(feature = "jei")]
-use crate::screen::grouped;
-#[cfg(feature = "jei")]
-use crate::util::*;
-#[cfg(feature = "jei")]
+use std::sync::Arc;
+
+use ::jei::api::*;
 use mod_api::*;
 
-#[cfg(feature = "jei")]
-pub(crate) fn register(host: &dyn ClientHost) {
-    use jei::api::*;
-    const GENERATOR: &str = "ironfurnaces:augment_generator";
-    register_category(
-        CategoryDef::new(
-            "ironfurnaces:generator_blasting",
-            "ironfurnaces.jei_category_blasting",
-            GENERATOR,
-        )
-        .catalyst("ironfurnaces:augment_blasting"),
-    );
-    register_category(
-        CategoryDef::new(
-            "ironfurnaces:generator_smoking",
-            "ironfurnaces.jei_category_smoking",
-            GENERATOR,
-        )
-        .catalyst("ironfurnaces:augment_smoking"),
-    );
-    register_category(CategoryDef::new(
-        "ironfurnaces:generator_regular",
-        "ironfurnaces.jei_category_regular",
-        GENERATOR,
-    ));
-    add_catalyst("minecraft:blasting", "ironfurnaces:augment_blasting");
-    add_catalyst("minecraft:smoking", "ironfurnaces:augment_smoking");
-    add_catalyst("minecraft:smelting", "ironfurnaces:augment_factory");
-    let atm = item_key(host, "allthemodium:allthemodium_ingot").is_some();
-    for furnace in crate::furnace::FURNACES {
-        // The Allthemodium tiers only with Allthemodium's content (Registration.isAtmContentAvailable).
-        let other = ["allthemodium", "vibranium", "unobtainium"]
-            .iter()
-            .any(|m| furnace.contains(m));
-        if !other || atm {
-            add_catalyst("minecraft:smelting", furnace);
-        }
-    }
-    register_recipes("ironfurnaces", recipes);
+use crate::{
+    screen::grouped,
+    util::{get_i, item_key},
+};
+
+const REGULAR: &str = "ironfurnaces:generator_regular";
+const BLASTING: &str = "ironfurnaces:generator_blasting";
+const SMOKING: &str = "ironfurnaces:generator_smoking";
+const GENERATOR: &str = "ironfurnaces:augment_generator";
+
+pub(crate) struct Plugin {
+    icon: Option<ItemStack>,
+    catalysts: Vec<(&'static str, ItemStack)>,
 }
 
-/// A card as the Java categories draw it: jei.png's 68 by 42, the item at 1,18, and the energy (the Java card shows
-/// it as the energy bar's tooltip; the API has text on the card, so it is written under the picture, 10 more pixels).
-#[cfg(feature = "jei")]
-fn card(
-    category: &str,
-    key: &str,
-    items: &[(&str, u32)],
-    energy: i64,
-) -> (String, jei::api::RecipeDef) {
-    let id = format!("{category}/{}", key.replace(':', "/"));
-    (
-        category.to_owned(),
-        jei::api::RecipeDef::new(&id, [68.0, 52.0])
-            .background("ironfurnaces:gui/jei", [0.0, 0.0, 68.0, 42.0])
-            .input(1.0, 18.0, items)
-            .text(
-                1.0,
-                44.0,
-                &format!(
-                    "{} RF",
-                    grouped(energy.clamp(0, i64::from(i32::MAX)) as i32)
-                ),
-            ),
-    )
-}
-
-/// registerRecipes: every fuel (burn time × 20), every generator_blasting recipe, every food (smoking burn × 40).
-#[cfg(feature = "jei")]
-fn recipes(host: &dyn Host) -> Vec<(String, jei::api::RecipeDef)> {
-    let mut out = Vec::new();
-    let mut keys = host.item_keys();
-    keys.sort_by(|a, b| a.id(host).cmp(&b.id(host)));
-    for item in &keys {
-        let id = item.id(host).unwrap_or_default();
-        let burn = if id == "ironfurnaces:rainbow_coal" {
-            200
-        } else {
-            host.item_burn_time(*item).unwrap_or(0)
-        };
-        if burn > 0 {
-            out.push(card(
-                "ironfurnaces:generator_regular",
-                &id,
-                &[(&id, 1)],
-                i64::from(burn) * 20,
-            ));
-        }
-    }
-    for (i, (items, energy)) in crate::recipes::generator_all(host).into_iter().enumerate() {
-        let items: Vec<(&str, u32)> = items.iter().map(|i| (i.as_str(), 1)).collect();
-        out.push(card(
-            "ironfurnaces:generator_blasting",
-            &i.to_string(),
-            &items,
-            i64::from(energy),
-        ));
-    }
-    for item in &keys {
-        if let Some(Tag::Compound(food)) = host.item_default_component(*item, "minecraft:food") {
-            let nutrition = get_i(&food, "nutrition", 0);
-            if nutrition > 0 {
-                let id = item.id(host).unwrap_or_default();
-                out.push(card(
-                    "ironfurnaces:generator_smoking",
-                    &id,
-                    &[(&id, 1)],
-                    i64::from(nutrition) * 800 * 40,
-                ));
+impl Plugin {
+    pub(crate) fn new(host: &dyn ClientHost) -> Self {
+        let stack = |id| item_key(host, id).and_then(|key| ItemStack::new(key, 1));
+        let mut catalysts = vec![
+            (BLASTING, "ironfurnaces:augment_blasting"),
+            (SMOKING, "ironfurnaces:augment_smoking"),
+            (recipe_types::BLASTING, "ironfurnaces:augment_blasting"),
+            (recipe_types::SMOKING, "ironfurnaces:augment_smoking"),
+            (recipe_types::SMELTING, "ironfurnaces:augment_factory"),
+        ];
+        let atm = item_key(host, "allthemodium:allthemodium_ingot").is_some();
+        for furnace in crate::furnace::FURNACES {
+            let atm_tier = ["allthemodium", "vibranium", "unobtainium"]
+                .iter()
+                .any(|material| furnace.contains(material));
+            if !atm_tier || atm {
+                catalysts.push((recipe_types::SMELTING, furnace));
             }
         }
+        Self {
+            icon: stack(GENERATOR),
+            catalysts: catalysts
+                .into_iter()
+                .filter_map(|(category, item)| stack(item).map(|stack| (category, stack)))
+                .collect(),
+        }
     }
-    out
 }
 
-#[cfg(not(feature = "jei"))]
-#[allow(dead_code)]
-pub(crate) fn register(_host: &dyn mod_api::ClientHost) {}
+impl JeiPlugin for Plugin {
+    fn plugin_uid(&self) -> String {
+        "ironfurnaces:generators".into()
+    }
+
+    fn register_categories(&self, registration: &mut CategoryRegistration) {
+        for (id, title) in [
+            (REGULAR, "ironfurnaces.jei_category_regular"),
+            (BLASTING, "ironfurnaces.jei_category_blasting"),
+            (SMOKING, "ironfurnaces.jei_category_smoking"),
+        ] {
+            registration.add_category(Arc::new(GeneratorCategory {
+                id,
+                title,
+                icon: self.icon.clone(),
+            }));
+        }
+    }
+
+    fn register_recipe_catalysts(&self, registration: &mut CatalystRegistration) {
+        for (category, stack) in &self.catalysts {
+            registration.add_item_catalyst(RecipeTypeId::new(*category), stack.clone());
+        }
+    }
+
+    fn register_recipes(&self, host: &dyn ClientHost, registration: &mut RecipeRegistration) {
+        let mut keys = host.item_keys();
+        keys.sort_by(|a, b| a.id(host).cmp(&b.id(host)));
+        for item in keys {
+            let Some(id) = item.id(host) else { continue };
+            let Some(stack) = ItemStack::new(item, 1) else {
+                continue;
+            };
+            let burn = if id == "ironfurnaces:rainbow_coal" {
+                200
+            } else {
+                host.item_burn_time(item).unwrap_or(0)
+            };
+            if burn > 0 {
+                add_recipe(
+                    registration,
+                    REGULAR,
+                    &id,
+                    vec![stack.clone()],
+                    i64::from(burn) * 20,
+                );
+            }
+            if let Some(Tag::Compound(food)) = host.item_default_component(item, "minecraft:food") {
+                let nutrition = get_i(&food, "nutrition", 0);
+                if nutrition > 0 {
+                    add_recipe(
+                        registration,
+                        SMOKING,
+                        &id,
+                        vec![stack],
+                        i64::from(nutrition) * 800 * 40,
+                    );
+                }
+            }
+        }
+        for (i, (items, energy)) in crate::recipes::generator_all(host).into_iter().enumerate() {
+            let stacks = items
+                .iter()
+                .filter_map(|id| item_key(host, id).and_then(|key| ItemStack::new(key, 1)))
+                .collect();
+            add_recipe(
+                registration,
+                BLASTING,
+                &i.to_string(),
+                stacks,
+                i64::from(energy),
+            );
+        }
+    }
+}
+
+struct GeneratorRecipe {
+    inputs: Vec<ItemStack>,
+    energy: i64,
+}
+
+fn add_recipe(
+    registration: &mut RecipeRegistration,
+    category: &str,
+    key: &str,
+    inputs: Vec<ItemStack>,
+    energy: i64,
+) {
+    if !inputs.is_empty() {
+        registration.add_recipe_with_id(
+            RecipeTypeId::new(category),
+            format!("{category}/{}", key.replace(':', "/")),
+            GeneratorRecipe { inputs, energy },
+        );
+    }
+}
+
+struct GeneratorCategory {
+    id: &'static str,
+    title: &'static str,
+    icon: Option<ItemStack>,
+}
+
+impl RecipeCategory for GeneratorCategory {
+    fn recipe_type(&self) -> RecipeTypeId {
+        RecipeTypeId::new(self.id)
+    }
+
+    fn title(&self) -> Text {
+        Text::translate(self.title, vec![])
+    }
+
+    fn width(&self) -> i32 {
+        68
+    }
+
+    fn height(&self) -> i32 {
+        52
+    }
+
+    fn icon(&self) -> Option<CategoryIcon> {
+        self.icon
+            .clone()
+            .map(TypedIngredient::Item)
+            .map(CategoryIcon::Ingredient)
+    }
+
+    fn set_recipe(
+        &self,
+        builder: &mut RecipeLayoutBuilder,
+        recipe: &RegisteredRecipe,
+        _: &FocusGroup,
+    ) {
+        if let Some(data) = recipe.downcast_ref::<GeneratorRecipe>() {
+            let slot = builder.add_input_slot(1, 18);
+            slot.draw_background = false;
+            slot.add_item_stacks(data.inputs.iter().cloned());
+        }
+    }
+
+    fn draw(
+        &self,
+        recipe: &RegisteredRecipe,
+        _: &[RecipeSlot],
+        draw: &mut dyn DrawContext,
+        [x, y]: [f32; 2],
+        _: [f32; 2],
+        _: i32,
+    ) {
+        draw.sprite(
+            "ironfurnaces:gui/jei",
+            [0.0, 0.0, 68.0, 42.0],
+            [x, y, 68.0, 42.0],
+            None,
+        );
+        if let Some(data) = recipe.downcast_ref::<GeneratorRecipe>() {
+            let energy = grouped(data.energy.clamp(0, i64::from(i32::MAX)) as i32);
+            draw.text(
+                &format!("{energy} RF"),
+                [x + 1.0, y + 44.0],
+                0xFF404040,
+                false,
+            );
+        }
+    }
+}
