@@ -32,7 +32,7 @@ Each one turns on the Cargo feature named after it when it is installed.
   - `owners.rs`: PlayerFurnacesList, as a player attachment.
   - `tooltip.rs`: the items' tooltips.
   - `client.rs`: animateTick (flames, smoke, sounds) and the comparator.
-  - `config.rs`: `config/ironfurnaces.toml`, with the Java mod's keys.
+  - `config.rs`: `config/ironfurnaces-common.toml`, the Java mod's COMMON file with its sections, keys, defaults and ranges.
   - `jei.rs`: the JEI plugin.
   - `work.rs`: the furnaces' `machine_work::MACHINE_WORK` answer. AE2's crafting ETA reads it first.
   - `ae2_eta.rs`: the same times through `ae2::api::register_machine`, for an AE2 without the library.

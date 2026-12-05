@@ -5,7 +5,7 @@ navigation:
 
 # Stufen und Tempo
 
-Zeit pro Gegenstand (normaler Ofen: 10 s). Hochofen- und Räucherofen-Rezepte brauchen die Hälfte.
+Zeit pro Gegenstand (normaler Ofen: 10 s). Hochofen- und Räucherofen-Rezepte richten sich nach ihrer eigenen Zeit (in 26.3 wie Schmelzen).
 
 | Ofen | Zeit | Zugleich | Fabrikreihen |
 |---|---|---|---|
@@ -13,8 +13,8 @@ Zeit pro Gegenstand (normaler Ofen: 10 s). Hochofen- und Räucherofen-Rezepte br
 | <ItemLink id="iron_furnace" /> | 8 s | 1 | 2 |
 | <ItemLink id="silver_furnace" /> | 7 s | 1 | 4 |
 | <ItemLink id="gold_furnace" /> | 6 s | 1 | 4 |
-| <ItemLink id="diamond_furnace" /> | 4 s | 1 | 4 |
-| <ItemLink id="emerald_furnace" /> | 2 s | 1 | 4 |
+| <ItemLink id="diamond_furnace" /> | 4 s | 1 | 6 |
+| <ItemLink id="emerald_furnace" /> | 2 s | 1 | 6 |
 | <ItemLink id="crystal_furnace" /> | 2 s | 1 | 6 |
 | <ItemLink id="obsidian_furnace" /> | 1 s | 1 | 6 |
 | <ItemLink id="netherite_furnace" /> | 0,25 s | 1 | 6 |

@@ -12,7 +12,7 @@ item_ids:
 
 <ItemLink id="augment_factory" />: the furnace smelts in rows, on power instead of fuel.
 
-- Rows: **2** (Copper, Iron), **4** (Silver to Emerald), **6** (Crystal and up).
+- Rows: **2** (Copper, Iron), **4** (Silver, Gold), **6** (Diamond and up).
 - Each row smelts at the furnace's own speed.
 - Power: 20 RF per tick of the recipe's time, 4,000 RF for a normal smelt; a row starts only with that much stored.
 - Buffer: 80,000 / 200,000 / 1,000,000 RF, by the same tiers.

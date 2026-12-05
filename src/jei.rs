@@ -14,6 +14,13 @@ const REGULAR: &str = "ironfurnaces:generator_regular";
 const BLASTING: &str = "ironfurnaces:generator_blasting";
 const SMOKING: &str = "ironfurnaces:generator_smoking";
 const GENERATOR: &str = "ironfurnaces:augment_generator";
+const TEXTURE: &str = "ironfurnaces:gui/jei";
+
+/// JEI's `TickTimer` for a 300-tick cycle up to `max`: how many pixels of an animated drawable show at `ticks`.
+fn animated(ticks: i32, max: u32) -> f32 {
+    let t = ticks.rem_euclid(300) as u32;
+    (t * (max + 1) / 300).min(max) as f32
+}
 
 pub(crate) struct Plugin {
     icon: Option<ItemStack>,
@@ -166,7 +173,7 @@ impl RecipeCategory for GeneratorCategory {
     }
 
     fn height(&self) -> i32 {
-        52
+        42
     }
 
     fn icon(&self) -> Option<CategoryIcon> {
@@ -189,29 +196,50 @@ impl RecipeCategory for GeneratorCategory {
         }
     }
 
+    /// The Java categories' `draw`: the static card, then the flame (`68,0 14x14` at `1,1`, a 300-tick cycle that burns
+    /// down from its top, JEI's `StartDirection.TOP` inverted) and the energy bar (`82,0 14x42` at `54,0`, a 300-tick
+    /// cycle that fills from its bottom, `StartDirection.BOTTOM`).
     fn draw(
         &self,
-        recipe: &RegisteredRecipe,
+        _: &RegisteredRecipe,
         _: &[RecipeSlot],
         draw: &mut dyn DrawContext,
         [x, y]: [f32; 2],
         _: [f32; 2],
-        _: i32,
+        gui_ticks: i32,
     ) {
-        draw.sprite(
-            "ironfurnaces:gui/jei",
-            [0.0, 0.0, 68.0, 42.0],
-            [x, y, 68.0, 42.0],
-            None,
-        );
-        if let Some(data) = recipe.downcast_ref::<GeneratorRecipe>() {
-            let energy = grouped(data.energy.clamp(0, i64::from(i32::MAX)) as i32);
-            draw.text(
-                &format!("{energy} RF"),
-                [x + 1.0, y + 44.0],
-                0xFF404040,
-                false,
+        draw.sprite(TEXTURE, [0.0, 0.0, 68.0, 42.0], [x, y, 68.0, 42.0], None);
+        let flame = 14.0 - animated(gui_ticks, 14);
+        if flame > 0.0 {
+            draw.sprite(
+                TEXTURE,
+                [68.0, 14.0 - flame, 14.0, flame],
+                [x + 1.0, y + 1.0 + 14.0 - flame, 14.0, flame],
+                None,
             );
         }
+        let energy = animated(gui_ticks, 42);
+        if energy > 0.0 {
+            draw.sprite(
+                TEXTURE,
+                [82.0, 42.0 - energy, 14.0, energy],
+                [x + 54.0, y + 42.0 - energy, 14.0, energy],
+                None,
+            );
+        }
+    }
+
+    /// The Java categories' `getTooltip`: the recipe's energy (`StringHelper.displayEnergy`) over the energy bar.
+    fn tooltip(&self, recipe: &RegisteredRecipe, _: &[RecipeSlot], [mx, my]: [f32; 2]) -> Vec<Text> {
+        if !(55.0..=68.0).contains(&mx) || !(0.0..=42.0).contains(&my) {
+            return Vec::new();
+        }
+        recipe
+            .downcast_ref::<GeneratorRecipe>()
+            .map(|data| {
+                let energy = grouped(data.energy.clamp(0, i64::from(i32::MAX)) as i32);
+                vec![Text::literal(format!("{energy} RF"))]
+            })
+            .unwrap_or_default()
     }
 }

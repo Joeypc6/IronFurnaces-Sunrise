@@ -7,7 +7,7 @@ navigation:
 
 - Schmilzt einen Gegenstand in **4 s** (80 Ticks); ein normaler Ofen braucht 10 s.
 - [Fabrik](../augments/factory.md): **4** Reihen.
-- [Generator](../augments/generator.md): **240 RF/t**, Speicher **200.000 RF**.
+- [Generator](../augments/generator.md): **240 RF/t**, Speicher **1.000.000 RF**.
 
 <GameScene zoom="4" interactive={true}>
   <ImportStructure src="../scenes/diamond_furnace.snbt" />

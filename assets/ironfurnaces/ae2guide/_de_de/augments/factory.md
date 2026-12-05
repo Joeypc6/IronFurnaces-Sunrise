@@ -7,7 +7,7 @@ navigation:
 
 <ItemLink id="augment_factory" />: der Ofen schmilzt in Reihen, mit Energie statt Brennstoff.
 
-- Reihen: **2** (Kupfer, Eisen), **4** (Silber bis Smaragd), **6** (ab Kristall).
+- Reihen: **2** (Kupfer, Eisen), **4** (Silber, Gold), **6** (ab Diamant).
 - Jede Reihe schmilzt im Tempo des Ofens.
 - Energie: 20 RF pro Tick der Rezeptzeit, 4.000 RF für einen normalen Vorgang; eine Reihe startet nur mit so viel Vorrat.
 - Speicher: 80.000 / 200.000 / 1.000.000 RF, nach denselben Stufen.

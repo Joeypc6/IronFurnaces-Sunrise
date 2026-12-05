@@ -7,7 +7,7 @@ navigation:
 
 <ItemLink id="augment_factory" />: el horno funde en filas, con energía en vez de combustible.
 
-- Filas: **2** (cobre, hierro), **4** (plata a esmeralda), **6** (cristal en adelante).
+- Filas: **2** (cobre, hierro), **4** (plata, oro), **6** (diamante en adelante).
 - Cada fila funde a la velocidad del horno.
 - Energía: 20 RF por tick del tiempo de la receta, 4.000 RF por fundición normal; una fila solo empieza con esa energía guardada.
 - Reserva: 80.000 / 200.000 / 1.000.000 RF, por los mismos niveles.

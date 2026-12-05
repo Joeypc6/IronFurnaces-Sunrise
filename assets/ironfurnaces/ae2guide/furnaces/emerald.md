@@ -13,7 +13,7 @@ item_ids:
 
 - Smelts an item in **2 s** (40 ticks); a vanilla furnace takes 10 s.
 - [Factory](../augments/factory.md): **4** rows.
-- [Generator](../augments/generator.md): **320 RF/t**, buffer **200,000 RF**.
+- [Generator](../augments/generator.md): **320 RF/t**, buffer **1,000,000 RF**.
 
 <GameScene zoom="4" interactive={true}>
   <ImportStructure src="../scenes/emerald_furnace.snbt" />

@@ -7,7 +7,7 @@ navigation:
 
 - Schmilzt einen Gegenstand in **2 s** (40 Ticks); ein normaler Ofen braucht 10 s.
 - [Fabrik](../augments/factory.md): **4** Reihen.
-- [Generator](../augments/generator.md): **320 RF/t**, Speicher **200.000 RF**.
+- [Generator](../augments/generator.md): **320 RF/t**, Speicher **1.000.000 RF**.
 
 <GameScene zoom="4" interactive={true}>
   <ImportStructure src="../scenes/emerald_furnace.snbt" />

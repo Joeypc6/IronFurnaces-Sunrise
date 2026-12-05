@@ -14,8 +14,8 @@ navigation:
 | <ItemLink id="iron_furnace" /> | 40 | 80,000 |
 | <ItemLink id="silver_furnace" /> | 100 | 200,000 |
 | <ItemLink id="gold_furnace" /> | 160 | 200,000 |
-| <ItemLink id="diamond_furnace" /> | 240 | 200,000 |
-| <ItemLink id="emerald_furnace" /> | 320 | 200,000 |
+| <ItemLink id="diamond_furnace" /> | 240 | 1,000,000 |
+| <ItemLink id="emerald_furnace" /> | 320 | 1,000,000 |
 | <ItemLink id="crystal_furnace" /> | 360 | 1,000,000 |
 | <ItemLink id="obsidian_furnace" /> | 500 | 1,000,000 |
 | <ItemLink id="netherite_furnace" /> | 1,000 | 1,000,000 |

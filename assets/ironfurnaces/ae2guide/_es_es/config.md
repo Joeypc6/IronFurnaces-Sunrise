@@ -5,12 +5,12 @@ navigation:
 
 # Archivo de configuración
 
-Los administradores pueden cambiar los números en `config/ironfurnaces.toml`; esta guía muestra los valores por defecto.
+Los administradores pueden cambiar los números en `config/ironfurnaces-common.toml`, el archivo del mod de Java (mismas secciones y claves, así que sirve un archivo de Java); esta guía muestra los valores por defecto. Un valor fuera de su rango vuelve al de por defecto.
 
-- `iron_furnace.speed` (cada horno): ticks por fundición.
-- `iron_furnace.generation`: RF/t del generador.
-- `iron_furnace.tier`: 0, 1 o 2, para filas de fábrica y reserva.
-- `energy.tier_0`, `energy.tier_1`, `energy.tier_2`: las reservas.
-- `allthemodium_furnace.mult` (y vibranium, unobtainium): fundiciones a la vez, hasta 64.
-- `rainbow_furnace.rainbow_generation`: RF/t del generador arcoíris.
-- `misc.lightupdates = true`: los hornos no dan luz.
+- `[furnaces.iron_furnace]` `speed` (cada horno): ticks por fundición.
+- `generation`: RF/t del generador.
+- `tier`: 0, 1 o 2, para filas de fábrica y reserva (el del horno arcoíris está en `million_furnace`).
+- `[furnaces.energy]` `tier_0`, `tier_1`, `tier_2`: las reservas.
+- `[modded_furnaces.allthemodium_furnace]` `mult` (y vibranium, unobtainium): fundiciones a la vez, hasta 64.
+- `[furnaces.rainbow_furnace]` `rainbow_generation`: RF/t del generador arcoíris.
+- `[misc.misc]` `lightupdates = true`: los hornos no dan luz.
