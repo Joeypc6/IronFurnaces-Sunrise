@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.4.20 (2026-12-05)
+
+- The README shows the icon, screenshots and parity, and names the current Sunrise pin (Dev 814d486) and the built-in JEI.
+
 ## 4.4.19 (2026-12-05)
 
 - The config file is the original's `config/ironfurnaces-common.toml`: NeoForge's sections and key order, its comments, ranges and defaults. A value out of range falls back to the default, as in Java.

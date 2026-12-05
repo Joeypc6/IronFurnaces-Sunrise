@@ -1,19 +1,27 @@
 # Iron Furnaces for Sunrise
 
+<img src="docs/site/icon.png" alt="Iron Furnaces icon" width="96">
+
 **v4.4.19 for Sunrise Dev 814d486.** See the [project page](https://joeypc6.github.io/IronFurnaces-Sunrise/) for compatibility. This port uses the built-in JEI. The public launcher can reject its built-in JEI dependency stamp ([sunrise-launcher#729](https://github.com/sunrise-org/sunrise-launcher/issues/729)), so the JEI generator cards are not yet verified there.
 
+**Parity: 91% of the Java mod (53 of 58 rows),** each tested in game: see [PARITY.md](PARITY.md) and [`tests/pc/`](tests/pc/README.md).
+
+![The furnace tiers, lit, with the Jade overlay on the Obsidian Furnace](docs/site/1-furnaces.jpg)
+
+![A Diamond Furnace's screen](docs/site/2-screen.jpg)
+
+![The in-game guide](docs/site/3-guide.jpg)
 
 This is Iron Furnaces 4.4.2 (Qelifern, XenoMustache, Astryxion) as a native Sunrise mod. It uses Sunrise's typed mod API
 only: hooks and Parts, with no `[native.*]` rows. The Rust code is a rewrite, checked against the decompiled 4.4.2 jar.
 The textures, models, recipes, loot tables and language files are the original mod's.
 
-The build is pinned to Sunrise Dev 2026-11-25, commit `6a02076f89` (`sunrise-mod.toml`). The optional dependencies are:
+The build is pinned to Sunrise Dev 2026-12-02, commit `814d486a73` (`sunrise-mod.toml`). The optional dependencies are:
 
-- JEI (`^0.5`): the generator categories.
+- JEI (`^26.3`, Sunrise's built-in JEI): the generator categories.
 - AE2 (`^15.4.13`): `ae2::api::register_machine`, for its crafting ETA.
 - Machine Work (`^0.1`): the shared `machine_work::MACHINE_WORK` capability.
-- GuideME (`^0.1`): the `/ironfurnaces` menu and the pages in `assets/ironfurnaces/ae2guide`. GuideME isn't published
-  for Sunrise yet, so these do nothing for now.
+- GuideME (`^0.1`): the `/ironfurnaces` menu and the pages in `assets/ironfurnaces/ae2guide`.
 
 Each one turns on the Cargo feature named after it when it is installed.
 
@@ -88,8 +96,10 @@ Each comes from a piece the mod API doesn't have yet, filed on Sunrise:
 - **Comparator.** The comparator output is computed in the furnace's tick and kept for `analog_output`, so it trails a
   change of contents by up to a tick. `analog_output` can't read an item's maximum stack size
   (sunrise-org/sunrise#5473).
-- **JEI cards.** In JEI, a generator card shows its energy as text under the card, and its flame and energy bar are not
-  animated. This is a limit of the JEI port's recipe API, not of Sunrise's.
+- **JEI cards.** A generator card draws the original's animated flame and energy bar, with the RF tooltip over the bar.
+  The public launcher can reject the built-in JEI dependency stamp on Dev 814d486
+  ([sunrise-launcher#729](https://github.com/sunrise-org/sunrise-launcher/issues/729)), so the cards are not yet
+  checked in game.
 
 These match the Java mod on purpose:
 
