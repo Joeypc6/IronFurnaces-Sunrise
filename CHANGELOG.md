@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 4.4.19 (2026-12-05)
 
 - The config file is the original's `config/ironfurnaces-common.toml`: NeoForge's sections and key order, its comments, ranges and defaults. A value out of range falls back to the default, as in Java.
 - Diamond and Emerald Furnaces are tier 2 (six factory rows), the original's default.

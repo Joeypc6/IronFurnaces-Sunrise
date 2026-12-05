@@ -1,6 +1,6 @@
 # Iron Furnaces for Sunrise
 
-**Sunrise Dev 814d486 alpha.** See the [project page](https://joeypc6.github.io/IronFurnaces-Sunrise/) for compatibility. This port uses built-in JEI. The public launcher can reject its built-in dependency stamp. Furnace and generator cards still need verification in the public launcher.
+**v4.4.19 for Sunrise Dev 814d486.** See the [project page](https://joeypc6.github.io/IronFurnaces-Sunrise/) for compatibility. This port uses the built-in JEI. The public launcher can reject its built-in JEI dependency stamp ([sunrise-launcher#729](https://github.com/sunrise-org/sunrise-launcher/issues/729)), so the JEI generator cards are not yet verified there.
 
 
 This is Iron Furnaces 4.4.2 (Qelifern, XenoMustache, Astryxion) as a native Sunrise mod. It uses Sunrise's typed mod API
