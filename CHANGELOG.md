@@ -7,7 +7,7 @@
 - A blast no longer drops the Rainbow Furnace: it leaves one Rainbow Coal, as in the original.
 - JEI generator cards have the original's animated flame and energy bar, with the RF tooltip over the bar.
 - The guide's tier, factory and energy pages follow the new defaults (in English, German and Spanish).
-- Parity audit: every row but the furnace sounds now has in-game evidence from scripted runs on the Windows PC (Dev 814d486), kept in `tests/pc/`.
+- Parity audit: every row now has in-game evidence from scripted runs on the Windows PC (Dev 814d486), kept in `tests/pc/`.
 - The 15 recipes for Silver, Allthemodium, Vibranium, Unobtainium and Copper (and the Rainbow Plating) carry the original's `neoforge:tag_empty` load conditions again: Sunrise now reads tags at startup (sunrise-org/sunrise#5491).
 - The `c:` tags for copper, iron and gold ingots, diamonds, obsidians, colourless glass and gold blocks come from Sunrise's own seeded tags; the copies in `data/c/` are gone (sunrise-org/sunrise#1244).
 

@@ -7,7 +7,8 @@ control socket), does every step without a person, writes `PASS`/`FAIL` lines an
   launcher (1.3.10) from this repository at commit `91dc322` (the parity commit before PARITY.md). The test package
   has only its optional `jei` dependency line removed, because the launcher rejects it
   ([sunrise-launcher#729](https://github.com/sunrise-org/sunrise-launcher/issues/729)). The release manifest keeps it.
-- Scratch worlds: creative, day with `advance_time` off, peaceful, mobs off, all sound categories muted.
+- Scratch worlds: creative, day with `advance_time` off, peaceful, mobs off, all sound categories muted. The sounds
+  run alone plays them near-silently (master 0.01, blocks 0.5, the rest 0): at volume 0 the game skips a sound.
 - `stage.ps1` builds and installs the profile; `game.ps1 -Test <script>` runs one game.
 
 | Run | Script | Result |
@@ -16,6 +17,7 @@ control socket), does every step without a person, writes `PASS`/`FAIL` lines an
 | `config-20261205-151940` | `suite_cfg.py` with `java-config.toml` | 6 pass, 0 fail |
 | `tips-20261205-152024` | `tooltips.py` (`tooltips` section) | tooltip screenshots |
 | `tab-20261205-152506` | `tooltips.py` with `IF_SECTIONS=creative_tab` | 1 pass, 0 fail |
+| `sounds-20261205-154023` | `sounds.py`, `game.ps1 -QuietSound` | 3 pass, 0 fail |
 
 The creative-tab line of `suite-20261205-151355` (check 119) matched the GuideME tab, whose guide items carry an
 `ironfurnaces` id, so it does not count. The check now empties the inventory and looks for

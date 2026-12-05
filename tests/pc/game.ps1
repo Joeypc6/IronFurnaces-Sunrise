@@ -1,5 +1,5 @@
 # Iron Furnaces PC test: start profile if814 offscreen with its own control socket, run a python test, quit.
-param([string]$Test='suite.py', [string]$World='IFTest', [string]$Label='run', [string]$Config='')
+param([string]$Test='suite.py', [string]$World='IFTest', [string]$Label='run', [string]$Config='', [switch]$QuietSound)
 $ErrorActionPreference='Stop'
 $root='Z:/AE2Converter-build'
 $lab="$root/tmp/if-pc"
@@ -13,7 +13,10 @@ if (Test-Path "$root/PAUSED-USER-PLAYING.txt") { throw 'Game tests paused' }
 $others=@(Get-Process -Name sunrise-client,sunrise-dev -ErrorAction SilentlyContinue | Where-Object { !$_.HasExited -and $_.Id -ne 30144 })
 if ($others.Count -ge 3) { throw "Three test games already run: $($others.Id)" }
 $opts=@('renderDistance:6','simulationDistance:5','enableVsync:false','maxFps:60','guiScale:2','pauseOnLostFocus:false')
-foreach($cat in 'master','music','record','weather','block','hostile','neutral','player','ambient','voice','ui'){ $opts+="soundCategory_${cat}:0.0" }
+# Muted; -QuietSound (the sounds check, coordinator's request): master 0.01 and blocks 0.5, so sounds play near-silently.
+foreach($cat in 'master','music','record','weather','block','hostile','neutral','player','ambient','voice','ui'){
+  $v='0.0'; if($QuietSound -and $cat -eq 'master'){ $v='0.01' }; if($QuietSound -and $cat -eq 'block'){ $v='0.5' }
+  $opts+="soundCategory_${cat}:$v" }
 Set-Content "$instance/options.txt" $opts -Encoding ASCII
 $cfg="$instance/config"
 New-Item -ItemType Directory -Force $cfg | Out-Null

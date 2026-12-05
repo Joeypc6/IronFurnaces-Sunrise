@@ -2,15 +2,15 @@
 
 Audited 2026-12-05. Original: Iron Furnaces 4.4.2 (Qelifern, XenoMustache, Astryxion), the version the port was checked against.
 
-**Parity: 90% (52 of 58 rows are Same).**
+**Parity: 91% (53 of 58 rows are Same).**
 
-Same 52, Differs 3, Missing 0, Engine-blocked 2, Untested 1.
+Same 53, Differs 3, Missing 0, Engine-blocked 2, Untested 0.
 
-Parity is the number of Same rows divided by all rows, rounded to a whole number (52 / 58 = 89.7%). A row without test or in-game evidence is Untested and does not count as Same.
+Parity is the number of Same rows divided by all rows, rounded to a whole number (53 / 58 = 91.4%). A row without test or in-game evidence is Untested and does not count as Same.
 
 "Same" means the code follows the Java logic and an in-game test on the Windows PC passed. Rows marked **PC 814d486** were re-run on Sunrise Dev 814d486 (native build `native-814d486-00408b00a54b`, launcher 1.3.10) by the scripted runs in [`tests/pc/`](tests/pc/README.md); the check names quoted below are the `PASS` lines in `tests/pc/results/`. The other Same rows were tested in game on earlier Sunrise builds (Dev f8aa80e or older, up to v4.4.10) and their code did not change since.
 
-Runs: `suite-20261205-151355` (122 checks), `config-20261205-151940` (6), `tips-20261205-152024` (tooltip screenshots), `tab-20261205-152506` (creative tab).
+Runs: `suite-20261205-151355` (122 checks), `config-20261205-151940` (6), `tips-20261205-152024` (tooltip screenshots), `tab-20261205-152506` (creative tab), `sounds-20261205-154023` (furnace sounds, the only run with sound on: master 0.01, blocks 0.5).
 
 | Area | Feature | Status | Notes |
 |---|---|---|---|
@@ -34,7 +34,7 @@ Runs: `suite-20261205-151355` (122 checks), `config-20261205-151940` (6), `tips-
 | Blocks | Experience from smelting; taking a result gives experience and recipes | Same | In-game on an earlier build. |
 | Blocks | Experience kept in a broken furnace and given as orbs | Same | In-game on an earlier build. |
 | Blocks | Comparator output | Differs | Reads the contents as of the furnace's last tick, so it can trail a change by a tick. Waits on [sunrise-org/sunrise#5473](https://github.com/sunrise-org/sunrise/issues/5473). |
-| Blocks | Flames, smoke and furnace sounds | Untested | Flames show on lit furnaces in the PC 814d486 screenshots (`tests/pc/shots/tiers-lit-1.png`); the sounds were not checked, as test profiles are muted. |
+| Blocks | Flames, smoke and furnace sounds | Same | PC 814d486: `sounds-20261205-154023` "a lit furnace crackles (minecraft:block.furnace.fire_crackle, Java animateTick)", "Blasting augment: the blast furnace crackle", "Smoking augment: the smoker smoke" (the game's playing sounds, polled 240 times; no vanilla furnace in range). Flames show on lit furnaces (`tests/pc/shots/tiers-lit-1.png`). |
 | Blocks | Light from a lit furnace (including the misc.lightupdates option) | Same | PC 814d486: "a lit furnace gives block light 14 (Java getLightEmission)", "an unlit furnace gives no light"; config run "misc.lightupdates = true: a lit furnace gives no light". |
 | Blocks | Loot tables (drops, with stored experience) | Same | PC 814d486: "a broken furnace drops itself and its contents (loot table)". |
 | Blocks | Creative tab and the coal advancement | Same | PC 814d486: `tab-20261205-152506` "creative inventory has the Iron Furnaces tab (page 2) and it lists the furnaces" (`shots/creative-tab.png`); "ironfurnaces:coal is not loaded, as in Java 4.4.2" (its file is under `advancements/`, which 26.x does not read, so Java doesn't load it either). |
