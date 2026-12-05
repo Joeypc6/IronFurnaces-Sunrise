@@ -32,7 +32,7 @@ mod work;
 use crate::furnace::{FURNACES, is_furnace, is_heater, is_rainbow};
 use crate::util::*;
 use mod_api::*;
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::sync::{Mutex, OnceLock};
 
 /// What both sides keep between hooks. One mod instance serves the client and the server game, so it is behind a
@@ -45,7 +45,6 @@ pub(crate) struct Shared {
     pub xp_on_break: HashMap<Pos, u32>,
     pub heater_on_break: HashMap<Pos, i32>,
     /// Server: Rainbow Furnaces a blast took apart (onExplosionHit), until their drops.
-    pub exploded: HashSet<Pos>,
     /// Server: each furnace's comparator output, by dimension and position.
     pub comparator: HashMap<(String, Pos), i32>,
     /// Server: the energy a transmitter item being placed holds, by player.
@@ -72,7 +71,6 @@ pub(crate) struct Keys {
     pub bucket: ItemKey,
     pub item_heater: ItemKey,
     pub heater: ItemKey,
-    pub million: ItemKey,
     pub rainbow_coal: ItemKey,
     pub augments: [(ItemKey, usize); 6],
     pub smoke: ParticleKey,
@@ -186,7 +184,6 @@ impl Hooks for Mod {
             bucket: r.item_key("minecraft:bucket"),
             item_heater: r.item_key("ironfurnaces:item_heater"),
             heater: heater_item,
-            million: r.item_key("ironfurnaces:million_furnace"),
             rainbow_coal: r.item_key("ironfurnaces:rainbow_coal"),
             augments,
             smoke: r.particle_key("minecraft:smoke"),
@@ -288,12 +285,6 @@ impl Hooks for Mod {
             // onBlockStateChange: grantStoredRecipeExperience where it stood.
             let xp = with_state(|s| s.xp_on_break.remove(&pos)).unwrap_or(0);
             event.experience += xp;
-            if is_rainbow(&block) && with_state(|s| s.exploded.remove(&pos)) {
-                // onExplosionHit: the block itself is gone, not dropped.
-                event
-                    .drops
-                    .retain(|d| d.stack().is_none_or(|s| s.item() != keys.million));
-            }
         } else if is_heater(&block) {
             let energy = with_state(|s| s.heater_on_break.remove(&pos)).unwrap_or(0);
             // onDestroyedByPlayer: a transmitter broken by a player (not in creative: no drops then) comes back with
@@ -402,19 +393,39 @@ impl BlockPart for Furnace {
         event.output = with_state(|s| s.comparator.get(&key).copied()).unwrap_or(0);
     }
 
+    /// BlockMillionFurnace.onExplosionHit doesn't call Block.dropFromExplosion: the Rainbow Furnace never drops
+    /// itself (or its contents) to a blast; `on_block_exploded` leaves the Rainbow Coal instead.
+    fn can_drop_from_explosion(
+        &self,
+        level: &dyn LevelHost,
+        event: &mut CanDropFromExplosionEvent<'_>,
+    ) -> Option<bool> {
+        level
+            .state_block(event.state)
+            .is_some_and(is_rainbow)
+            .then_some(false)
+    }
+
     fn on_block_exploded(&self, host: &mut dyn ServerHost, event: &mut OnBlockExplodedEvent<'_>) {
         let pos = [event.pos.x, event.pos.y, event.pos.z];
-        let Some(level) = host.level(host.dimension()) else {
-            return;
-        };
-        if !level
-            .block(host, pos)
-            .is_some_and(|b| b.id(host).is_some_and(is_rainbow))
-        {
+        let rainbow = host
+            .block_state_string(event.state)
+            .is_some_and(|s| is_rainbow(s.split('[').next().unwrap_or("")));
+        if !rainbow {
             return;
         }
-        // BlockMillionFurnace.onExplosionHit: a Rainbow Coal two blocks up, the furnace gone.
-        with_state(|s| s.exploded.insert(pos));
+        let Some(level) = event
+            .explosion
+            .dimension
+            .id(host)
+            .into_iter()
+            .next()
+            .and_then(|d| host.level(d))
+        else {
+            return;
+        };
+        // BlockMillionFurnace.onExplosionHit: a Rainbow Coal two blocks up, the furnace gone (no drop:
+        // `can_drop_from_explosion`).
         if let Some(coal) = KEYS.get().and_then(|k| ItemStack::new(k.rainbow_coal, 1)) {
             let _ = level.spawn_item(
                 host,
