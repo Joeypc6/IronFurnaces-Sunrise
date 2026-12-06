@@ -10,7 +10,7 @@ Parity is the number of Same rows divided by all rows, rounded to a whole number
 
 "Same" means the code follows the Java logic and an in-game test on the Windows PC passed. Rows marked **PC 814d486** were re-run on Sunrise Dev 814d486 (native build `native-814d486-00408b00a54b`, launcher 1.3.10) by the scripted runs in [`tests/pc/`](tests/pc/README.md); the check names quoted below are the `PASS` lines in `tests/pc/results/`. The other Same rows were tested in game on earlier Sunrise builds (Dev f8aa80e or older, up to v4.4.10) and their code did not change since.
 
-Runs: `suite-20261205-151355` (122 checks), `config-20261205-151940` (6), `tips-20261205-152024` (tooltip screenshots), `tab-20261205-152506` (creative tab), `sounds-20261205-154023` (furnace sounds, the only run with sound on: master 0.01, blocks 0.5).
+Runs: `suite-20261205-151355` (122 checks), `config-20261205-151940` (6), `tips-20261205-152024` (tooltip screenshots), `tab-20261205-152506` (creative tab), `sounds-20261205-154023` (furnace sounds, the only run with sound on: master 0.01, blocks 0.5). 4.4.20: `migrate-20261206-075752` (old config migration, 12).
 
 | Area | Feature | Status | Notes |
 |---|---|---|---|
@@ -66,7 +66,7 @@ Runs: `suite-20261205-151355` (122 checks), `config-20261205-151940` (6), `tips-
 | Automation | Energy capability (factory takes, generator gives) | Same | PC 814d486: "a generator pushes RF out of its output side (bottom) into a factory below (16320 RF)". |
 | Multiplayer | A guest's whole-stack shift-click and disconnect right after one | Same | LAN test on an earlier build. |
 | Config | Per-furnace speed, tier, generation, mult and energy-tier options | Same | PC 814d486 config run (speed, mult, out-of-range default, lightupdates) and unit tests. |
-| Config | Config file name and location compared with the original's | Same | `config/ironfurnaces-common.toml` in NeoForge's sections and key order with Java's ranges and defaults; PC 814d486 config run "the game keeps the Java-format file it was given (not rewritten)" and reads its values. |
+| Config | Config file name and location compared with the original's | Same | `config/ironfurnaces-common.toml` in NeoForge's sections and key order with Java's ranges and defaults; PC 814d486 config run "the game keeps the Java-format file it was given (not rewritten)" and reads its values. An old release's `config/ironfurnaces.toml` is carried into it (4.4.20; PC run `migrate-20261206-075752`, 12 checks). |
 | Integration | JEI: generator recipe cards and catalysts | Engine-blocked | Worked in game on an earlier build with the separate JEI port. The built-in-JEI version can't be installed by the launcher: [sunrise-launcher#729](https://github.com/sunrise-org/sunrise-launcher/issues/729) rejects the optional `jei` dependency. |
 | Integration | JEI: animated flame and energy bar on a generator card | Engine-blocked | Now drawn as in Java (flame and bar from `gui/jei`, 300-tick animation, "N RF" tooltip over the bar); not runnable in game until [sunrise-launcher#729](https://github.com/sunrise-org/sunrise-launcher/issues/729) is fixed. |
 | Integration | Jade overlay on furnaces (energy, contents) | Same | Screenshot on the page; the Jade port reads the furnaces. |

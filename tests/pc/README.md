@@ -18,9 +18,14 @@ control socket), does every step without a person, writes `PASS`/`FAIL` lines an
 | `tips-20261205-152024` | `tooltips.py` (`tooltips` section) | tooltip screenshots |
 | `tab-20261205-152506` | `tooltips.py` with `IF_SECTIONS=creative_tab` | 1 pass, 0 fail |
 | `sounds-20261205-154023` | `sounds.py`, `game.ps1 -QuietSound` | 3 pass, 0 fail |
+| `migrate-20261206-075752` | `suite_migrate.py`, `game.ps1 -OldConfig old-config.toml` (4.4.20 build) | 12 pass, 0 fail |
 
 The creative-tab line of `suite-20261205-151355` (check 119) matched the GuideME tab, whose guide items carry an
 `ironfurnaces` id, so it does not count. The check now empties the inventory and looks for
 `ironfurnaces:iron_furnace`; `tab-20261205-152506` is its evidence (`shots/creative-tab.png`).
+
+`migrate-20261206-075752` starts with only an old release's flat `config/ironfurnaces.toml` (`old-config.toml`: four values
+changed, one below its range, Diamond tier left at the old default) and checks the written
+`ironfurnaces-common.toml`, the kept old file, and that the furnaces use the carried values.
 
 The outputs are in `results/` and a few screenshots in `shots/`.

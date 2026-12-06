@@ -1,5 +1,5 @@
 # Iron Furnaces PC test: start profile if814 offscreen with its own control socket, run a python test, quit.
-param([string]$Test='suite.py', [string]$World='IFTest', [string]$Label='run', [string]$Config='', [switch]$QuietSound)
+param([string]$Test='suite.py', [string]$World='IFTest', [string]$Label='run', [string]$Config='', [string]$OldConfig='', [switch]$QuietSound)
 $ErrorActionPreference='Stop'
 $root='Z:/AE2Converter-build'
 $lab="$root/tmp/if-pc"
@@ -22,6 +22,8 @@ $cfg="$instance/config"
 New-Item -ItemType Directory -Force $cfg | Out-Null
 Remove-Item "$cfg/ironfurnaces*.toml" -ErrorAction SilentlyContinue
 if ($Config) { Copy-Item $Config "$cfg/ironfurnaces-common.toml" }
+# -OldConfig: an old release's flat config/ironfurnaces.toml, to check that it migrates.
+if ($OldConfig) { Copy-Item $OldConfig "$cfg/ironfurnaces.toml" }
 $game=Start-Process -FilePath "$build/sunrise-client.exe" -WorkingDirectory $instance -ArgumentList @('--resources',"Z:/Sunrise/launcher/versions/$tag/.local/sunrise-client/26.3",'--game-dir',$instance,'--width','1280','--height','720','--control','--control-socket',$control,'--offscreen') -WindowStyle Hidden -PassThru -RedirectStandardOutput "$out/game.stdout" -RedirectStandardError "$out/game.stderr"
 try {
   for($i=0; $i -lt 180 -and -not (Test-Path $control); $i++){ if($game.HasExited){ throw "Game exited $($game.ExitCode)" }; Start-Sleep -Seconds 1 }

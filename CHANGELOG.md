@@ -2,6 +2,7 @@
 
 ## 4.4.20 (2026-12-05)
 
+- Settings from releases before 4.4.19 carry over: when `config/ironfurnaces-common.toml` doesn't exist yet and the old `config/ironfurnaces.toml` does, every value changed in the old file is written into the new one, clamped into the option's range. Values left at the old defaults take the current ones (Diamond and Emerald Furnaces tier 2). The old file stays in place.
 - The README shows the icon, screenshots and parity, and names the current Sunrise pin (Dev 814d486) and the built-in JEI.
 
 ## 4.4.19 (2026-12-05)

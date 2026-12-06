@@ -1,11 +1,67 @@
 //! `Config`: the Java mod's options, in `config/ironfurnaces-common.toml` (NeoForge's COMMON file) with its sections, keys,
 //! defaults and ranges. Read once; a missing file is written as Java's. The server's own file decides what its furnaces do.
+//! Releases before 4.4.19 kept flat keys in `config/ironfurnaces.toml`; when only that file exists, its changed values
+//! are carried into the new file (see [`migrate`]) and the old file is left in place.
 
 use mod_api::*;
 use std::collections::HashMap;
 use std::sync::OnceLock;
 
 const FILE: &str = "ironfurnaces-common.toml";
+/// The file of releases up to 4.4.18 (flat `iron_furnace.speed = 160` keys).
+const OLD_FILE: &str = "ironfurnaces.toml";
+
+/// The defaults those releases wrote into `ironfurnaces.toml` (the same in every one of them). A value still equal to
+/// its old default was never changed by the player, so it takes the current default instead.
+const OLD_DEFAULT: &str = "misc.lightupdates = false
+energy.tier_0 = 80000
+energy.tier_1 = 200000
+energy.tier_2 = 1000000
+iron_furnace.speed = 160
+gold_furnace.speed = 120
+diamond_furnace.speed = 80
+emerald_furnace.speed = 40
+obsidian_furnace.speed = 20
+crystal_furnace.speed = 40
+netherite_furnace.speed = 5
+copper_furnace.speed = 180
+silver_furnace.speed = 140
+rainbow_furnace.speed = 20
+allthemodium_furnace.speed = 5
+vibranium_furnace.speed = 3
+unobtainium_furnace.speed = 1
+allthemodium_furnace.mult = 16
+vibranium_furnace.mult = 32
+unobtainium_furnace.mult = 64
+iron_furnace.generation = 40
+gold_furnace.generation = 160
+diamond_furnace.generation = 240
+emerald_furnace.generation = 320
+obsidian_furnace.generation = 500
+crystal_furnace.generation = 360
+netherite_furnace.generation = 1000
+copper_furnace.generation = 40
+silver_furnace.generation = 100
+rainbow_furnace.generation = 2000
+allthemodium_furnace.generation = 2000
+vibranium_furnace.generation = 3000
+unobtainium_furnace.generation = 5000
+rainbow_furnace.rainbow_generation = 50000
+recipeMaxXPLevel.level = 100
+copper_furnace.tier = 0
+iron_furnace.tier = 0
+silver_furnace.tier = 1
+gold_furnace.tier = 1
+diamond_furnace.tier = 1
+emerald_furnace.tier = 1
+crystal_furnace.tier = 2
+obsidian_furnace.tier = 2
+netherite_furnace.tier = 2
+rainbow_furnace.tier = 2
+allthemodium_furnace.tier = 2
+vibranium_furnace.tier = 2
+unobtainium_furnace.tier = 2
+";
 
 const RF: &str = " How much RF to generate per tick";
 const TICKS: &str =
@@ -117,6 +173,12 @@ const LIGHT_COMMENT: &str =
 /// (`general`, `furnaces`, `modded_furnaces`, `misc`), each dotted key as a sub-table, each value with its comment,
 /// default and range.
 pub(crate) fn default_file() -> String {
+    let defaults: HashMap<String, i32> = OPTS.iter().map(|o| (o.key.to_owned(), o.default)).collect();
+    file_with(&defaults)
+}
+
+/// The file with these values (by key without section; a missing key is written as its default).
+fn file_with(values: &HashMap<String, i32>) -> String {
     let mut out = String::from("#Settings\n[general]\n");
     for (section, title) in [(F, "Furnace Settings"), (M, "Modded Furnace Settings")] {
         out.push_str(&format!("\n#{title}\n[{section}]\n"));
@@ -142,13 +204,31 @@ pub(crate) fn default_file() -> String {
                 } else {
                     out.push_str(&format!("\t\t# Range: {} ~ {}\n", opt.min, opt.max));
                 }
-                out.push_str(&format!("\t\t{leaf} = {}\n", opt.default));
+                let value = values.get(opt.key).copied().unwrap_or(opt.default);
+                out.push_str(&format!("\t\t{leaf} = {value}\n"));
             }
         }
     }
     out.push_str("\n#Misc\n[misc]\n\n\t[misc.misc]\n");
-    out.push_str(&format!("\t\t#{LIGHT_COMMENT}\n\t\tlightupdates = false\n"));
+    let light = values.get(LIGHT_KEY).copied().unwrap_or(0) == 1;
+    out.push_str(&format!("\t\t#{LIGHT_COMMENT}\n\t\tlightupdates = {light}\n"));
     out
+}
+
+/// The new file for an old `ironfurnaces.toml`: every value the player changed from the old default, clamped into the
+/// option's range; every other option at its current default. The old `rainbow_furnace.tier` is `million_furnace.tier`.
+pub(crate) fn migrate(old_text: &str) -> String {
+    let old = parse(old_text);
+    let old_default = parse(OLD_DEFAULT);
+    let changed = |key: &str| old.get(key).copied().filter(|v| old_default.get(key) != Some(v));
+    let mut values = HashMap::new();
+    for opt in OPTS {
+        let old_key = if opt.key == "million_furnace.tier" { "rainbow_furnace.tier" } else { opt.key };
+        let value = changed(old_key).map_or(opt.default, |v| v.clamp(opt.min, opt.max));
+        values.insert(opt.key.to_owned(), value);
+    }
+    values.insert(LIGHT_KEY.to_owned(), changed(LIGHT_KEY).map_or(0, |v| i32::from(v != 0)));
+    file_with(&values)
 }
 
 fn values(host: &dyn Host) -> &'static HashMap<String, i32> {
@@ -181,7 +261,11 @@ fn read(host: &dyn Host) -> String {
             if let Some(parent) = path.parent() {
                 let _ = std::fs::create_dir_all(parent);
             }
-            let text = default_file();
+            // An old release's file: carry its values over and keep it.
+            let text = match std::fs::read(host.config_dir().join(OLD_FILE)) {
+                Ok(old) => migrate(&String::from_utf8_lossy(&old)),
+                Err(_) => default_file(),
+            };
             let _ = std::fs::write(&path, &text);
             text
         }
@@ -298,5 +382,41 @@ mod tests {
         assert_eq!(v["gold_furnace.speed"], 120);
         assert_eq!(v["vibranium_furnace.mult"], 8);
         assert_eq!(v["misc.lightupdates"], 1);
+    }
+
+    #[test]
+    fn old_file_migrates() {
+        // An old release's file with some values changed, one out of range and one at the old default.
+        let old = OLD_DEFAULT
+            .replace("iron_furnace.speed = 160", "iron_furnace.speed = 100")
+            .replace("gold_furnace.speed = 120", "gold_furnace.speed = 1")
+            .replace("netherite_furnace.generation = 1000", "netherite_furnace.generation = 4000")
+            .replace("vibranium_furnace.mult = 32", "vibranium_furnace.mult = 99")
+            .replace("rainbow_furnace.tier = 2", "rainbow_furnace.tier = 0")
+            .replace("energy.tier_2 = 1000000", "energy.tier_2 = 2500000")
+            .replace("misc.lightupdates = false", "misc.lightupdates = true");
+        let text = migrate(&old);
+        // The new file keeps Java's layout: sections, comments and ranges.
+        assert!(text.contains("[furnaces.iron_furnace]") && text.contains("# Range: 2 ~ 72000"));
+        let v = resolve(&parse(&text));
+        assert_eq!(v["iron_furnace.speed"], 100);
+        // Clamped into the range (2 ~ 72000 and 1 ~ 64).
+        assert_eq!(v["gold_furnace.speed"], 2);
+        assert_eq!(v["vibranium_furnace.mult"], 64);
+        assert_eq!(v["netherite_furnace.generation"], 4000);
+        assert_eq!(v["million_furnace.tier"], 0);
+        assert_eq!(v["energy.tier_2"], 2_500_000);
+        assert_eq!(v["misc.lightupdates"], 1);
+        // Unchanged old defaults take the current ones (Diamond and Emerald were tier 1, now 2).
+        assert_eq!(v["diamond_furnace.tier"], 2);
+        assert_eq!(v["emerald_furnace.tier"], 2);
+        assert_eq!(v["crystal_furnace.speed"], 40);
+        // A partial old file (only one key) carries that key; the rest are defaults.
+        let v = resolve(&parse(&migrate("diamond_furnace.speed = 30\n")));
+        assert_eq!(v["diamond_furnace.speed"], 30);
+        assert_eq!(v["iron_furnace.speed"], 160);
+        assert_eq!(v["misc.lightupdates"], 0);
+        // A file that changed nothing is the default file.
+        assert_eq!(migrate(OLD_DEFAULT), default_file());
     }
 }
